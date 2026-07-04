@@ -116,8 +116,16 @@
                     <input type="text" id="nfcIdInput" placeholder="Enter ID to write"
                         oninput="this.value = this.value.toUpperCase()" />
 
-                    <label for="nfcNameInput" style="margin-top: 10px;">Name (Last, First M.I.)</label>
-                    <input type="text" id="nfcNameInput" placeholder="Enter Name to write"
+                    <label for="nfcFirstNameInput" style="margin-top: 10px;">First Name <span style="color: #d63031;">*</span></label>
+                    <input type="text" id="nfcFirstNameInput" placeholder="Enter first name" required
+                        oninput="this.value = this.value.toUpperCase()" />
+
+                    <label for="nfcMiddleInitialInput" style="margin-top: 10px;">Middle Initial <span style="font-size: 0.85rem; color: var(--text-muted);">(optional, max 4 chars)</span></label>
+                    <input type="text" id="nfcMiddleInitialInput" placeholder="Enter middle initial" maxlength="4"
+                        oninput="this.value = this.value.toUpperCase()" />
+
+                    <label for="nfcLastNameInput" style="margin-top: 10px;">Last Name <span style="color: #d63031;">*</span></label>
+                    <input type="text" id="nfcLastNameInput" placeholder="Enter last name" required
                         oninput="this.value = this.value.toUpperCase()" />
 
                     <div class="button-group" style="margin-top: 20px;">

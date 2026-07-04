@@ -50,6 +50,39 @@ function validateStudentID(id) {
 }
 
 /**
+ * Validates middle initial: must be 1-4 characters (letters and optional period)
+ * Examples: "A", "A.", "AB", "ABC."
+ *
+ * @param {string} mi The middle initial to validate
+ * @returns {boolean} True if valid or empty, false otherwise
+ * @example validateMiddleInitial("A"); // Returns true
+ * @example validateMiddleInitial("A."); // Returns true
+ * @example validateMiddleInitial("AB"); // Returns true
+ * @example validateMiddleInitial(""); // Returns true (optional)
+ */
+function validateMiddleInitial(mi) {
+  if (!mi || mi.trim() === '') return true; // Optional field
+  return /^[a-zA-Z]{1,4}\.?$/.test(mi);
+}
+
+/**
+ * Combines first name, middle initial, and last name into formatted "LASTNAME, FIRSTNAME MI" format
+ *
+ * @param {string} firstName The first name
+ * @param {string} middleInitial The middle initial (optional)
+ * @param {string} lastName The last name
+ * @returns {string} Formatted full name
+ * @example getFormattedName("John", "A", "Smith"); // Returns "SMITH, JOHN A"
+ */
+function getFormattedName(firstName, middleInitial, lastName) {
+  let formatted = `${lastName.trim()}, ${firstName.trim()}`;
+  if (middleInitial && middleInitial.trim()) {
+    formatted += ` ${middleInitial.trim()}`;
+  }
+  return formatted.toUpperCase();
+}
+
+/**
  * Calculates an appropriate font size for canvas text based on input length.
  * Prevents text overflow on the QR code template.
  *
@@ -211,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
    * Opens the confirmation modal, displaying data separately or as bulk info.
    */
-  const openConfirmModal = (dataString, bulkMode = false) => {
+  const openConfirmModal = (dataString, displayName = '', bulkMode = false) => {
     isBulkGeneration = bulkMode;
     dataToGenerate = dataString;
 
@@ -234,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // SINGLE MODE: Parse and display ID and Name separately
       const parts = dataString.split('|');
       const id = parts[0].trim();
-      const name = parts[1].trim();
+      const name = displayName || parts[1].trim();
 
       h4.textContent = "Confirm Single QR Generation";
       p.innerHTML = `Please verify the data below. This exact string will be encoded in the QR code:`;
@@ -399,10 +432,12 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     window.generateQR = function () {
       const id = document.getElementById('idInput').value.trim();
-      const name = document.getElementById('nameInput').value.trim();
+      const firstName = document.getElementById('firstNameInput').value.trim();
+      const middleInitial = document.getElementById('middleInitialInput').value.trim();
+      const lastName = document.getElementById('lastNameInput').value.trim();
 
-      if (!id || !name) {
-        showAlert("Please enter both an ID and a Name.");
+      if (!id || !firstName || !lastName) {
+        showAlert("Please enter Student ID, First Name, and Last Name.");
         return;
       }
 
@@ -411,8 +446,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const qrData = `${id}|${name}`;
-      openConfirmModal(qrData, false); // Open confirmation for single generation
+      if (!validateMiddleInitial(middleInitial)) {
+        showAlert("Middle Initial must be letters only, up to 4 characters (e.g., A or A.).");
+        return;
+      }
+
+      const fullName = getFormattedName(firstName, middleInitial, lastName);
+      const qrData = `${id}|${fullName}`;
+      openConfirmModal(qrData, fullName, false); // Open confirmation for single generation
     };
 
     /**
@@ -427,14 +468,15 @@ document.addEventListener('DOMContentLoaded', () => {
      * @example onClick="downloadQR()"
      */
     window.downloadQR = function () {
-      let name = document.getElementById('nameInput').value.trim();
-      if (!name) {
+      const firstName = document.getElementById('firstNameInput').value.trim();
+      const lastName = document.getElementById('lastNameInput').value.trim();
+      if (!firstName || !lastName) {
         showAlert("Please generate a QR first.");
         return;
       }
-      name = name.replace(/[^a-z0-9_\-]/gi, '_');
+      let filename = `${lastName}_${firstName}`.replace(/[^a-z0-9_\-]/gi, '_');
       const link = document.createElement('a');
-      link.download = `${name}.png`;
+      link.download = `${filename}.png`;
       link.href = canvas.toDataURL();
       link.click();
     }
@@ -456,7 +498,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 400);
 
       document.getElementById('idInput').value = '';
-      document.getElementById('nameInput').value = '';
+      document.getElementById('firstNameInput').value = '';
+      document.getElementById('middleInitialInput').value = '';
+      document.getElementById('lastNameInput').value = '';
       document.getElementById('downloadBtn').disabled = true;
       document.getElementById('resetBtn').disabled = true;
       document.getElementById('idInput').focus();
@@ -950,17 +994,23 @@ if (document.body.classList.contains('page-nfc')) {
     if (!checkNFCSupport()) return showAlert("Please use the external reader instead.");
 
     const id = document.getElementById('nfcIdInput').value.trim();
-    const name = document.getElementById('nfcNameInput').value.trim();
+    const firstName = document.getElementById('nfcFirstNameInput').value.trim();
+    const middleInitial = document.getElementById('nfcMiddleInitialInput').value.trim();
+    const lastName = document.getElementById('nfcLastNameInput').value.trim();
 
-    if (!id || !name) return showAlert("Please enter both ID and Name to write to the tag.");
+    if (!id || !firstName || !lastName) return showAlert("Please enter Student ID, First Name, and Last Name.");
 
     if (!validateStudentID(id)) return showAlert("Student ID must be in format: ##-##### (e.g., 24-00001)");
 
+    if (!validateMiddleInitial(middleInitial)) return showAlert("Middle Initial must be letters only, up to 4 characters (e.g., A or A.).");
+
+    const fullName = getFormattedName(firstName, middleInitial, lastName);
+
     // The actual raw data saved to the chip
-    const dataString = `${id}|${name}`;
+    const dataString = `${id}|${fullName}`;
 
     // The formatted layout for the screen
-    const displayString = getStudentInfoHtml(id, name);
+    const displayString = getStudentInfoHtml(id, fullName);
 
     try {
       const ndef = new NDEFReader();
@@ -1005,7 +1055,16 @@ if (document.body.classList.contains('page-nfc')) {
               const scannedName = parts[1].trim();
 
               document.getElementById('nfcIdInput').value = scannedId;
-              document.getElementById('nfcNameInput').value = scannedName;
+              // Parse scanned name back into components (format: "LASTNAME, FIRSTNAME MI")
+              const nameParts = scannedName.split(',').map(p => p.trim());
+              if (nameParts[1]) {
+                const firstLastMI = nameParts[1].split(/\s+/);
+                const scannedFirst = firstLastMI[0] || '';
+                const scannedMI = firstLastMI[1] || '';
+                document.getElementById('nfcFirstNameInput').value = scannedFirst;
+                document.getElementById('nfcMiddleInitialInput').value = scannedMI;
+              }
+              document.getElementById('nfcLastNameInput').value = nameParts[0] || '';
 
               // Uses the helper to format the output
               displayData = getStudentInfoHtml(scannedId, scannedName);
@@ -1159,3 +1218,5 @@ if ('serviceWorker' in navigator) {
     .then(() => console.log('✅ Service Worker Registered'))
     .catch(err => console.error('Service Worker failed:', err));
 }
+
+// End of NFC page logic
