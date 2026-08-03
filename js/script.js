@@ -36,16 +36,16 @@ function showToast(message) {
 }
 
 /**
- * Validates student ID format: must be exactly "##-#####" (2 digits, dash, 5 digits)
- * Example: "24-00001"
+ * Validates student ID format: must be "XX-XXXX", "XX-XXXXX", "XXX-XXXX", or "XXX-XXXXX".
  *
  * @param {string} id The student ID to validate
  * @returns {boolean} True if valid format, false otherwise
+ * @example validateStudentID("24-0000"); // Returns true
  * @example validateStudentID("24-00001"); // Returns true
  * @example validateStudentID("24001"); // Returns false
  */
 function validateStudentID(id) {
-  const regex = /^\d{2}-\d{5}$/;
+  const regex = /^\d{2,3}-\d{4,5}$/;
   return regex.test(id);
 }
 
@@ -442,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!validateStudentID(id)) {
-        showAlert("Student ID must be in format: ##-##### (e.g., 24-00001)");
+        showAlert("Student ID must be in one of these formats: XX-XXXX, XX-XXXXX, XXX-XXXX, or XXX-XXXXX.");
         return;
       }
 
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const id = parts[0].trim();
         if (!validateStudentID(id)) {
-          console.warn(`Skipping line: "${line}". Invalid ID format. Expected: ##-##### (e.g., 24-00001).`);
+          console.warn(`Skipping line: "${line}". Invalid ID format. Expected: XX-XXXX, XX-XXXXX, XXX-XXXX, or XXX-XXXXX.`);
           errorCount++;
           i++;
           setTimeout(generateNext, 10);
@@ -876,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (validCount === 0) {
-        let errorMsg = "No valid ID|Name data found. Student ID format must be: ##-##### (e.g., 24-00001)";
+        let errorMsg = "No valid ID|Name data found. Student ID format must be one of: XX-XXXX, XX-XXXXX, XXX-XXXX, or XXX-XXXXX.";
         if (invalidLines.length > 0 && invalidLines.length <= 5) {
           errorMsg += "\n\n" + invalidLines.join("\n");
         }
@@ -1000,7 +1000,7 @@ if (document.body.classList.contains('page-nfc')) {
 
     if (!id || !firstName || !lastName) return showAlert("Please enter Student ID, First Name, and Last Name.");
 
-    if (!validateStudentID(id)) return showAlert("Student ID must be in format: ##-##### (e.g., 24-00001)");
+    if (!validateStudentID(id)) return showAlert("Student ID must be in one of these formats: XX-XXXX, XX-XXXXX, XXX-XXXX, or XXX-XXXXX.");
 
     if (!validateMiddleInitial(middleInitial)) return showAlert("Middle Initial must be letters only, up to 4 characters (e.g., A or A.).");
 
