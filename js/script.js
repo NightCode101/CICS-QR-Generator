@@ -66,18 +66,37 @@ function validateMiddleInitial(mi) {
 }
 
 /**
- * Combines first name, middle initial, and last name into formatted "LASTNAME, FIRSTNAME MI" format
+ * Validates name extension: optional, 1-4 letters/numbers with an optional trailing period.
+ * Examples: "Jr.", "II", "III", "IV"
+ *
+ * @param {string} extension The suffix to validate
+ * @returns {boolean} True if valid or empty, false otherwise
+ * @example validateNameExtension("Jr."); // Returns true
+ * @example validateNameExtension("II"); // Returns true
+ * @example validateNameExtension(""); // Returns true (optional)
+ */
+function validateNameExtension(extension) {
+  if (!extension || extension.trim() === '') return true; // Optional field
+  return /^[a-zA-Z0-9]{1,4}\.?$/.test(extension);
+}
+
+/**
+ * Combines first name, middle initial, extension, and last name into formatted "LASTNAME, FIRSTNAME MI, EXT" format
  *
  * @param {string} firstName The first name
  * @param {string} middleInitial The middle initial (optional)
+ * @param {string} nameExtension The suffix/extension (optional)
  * @param {string} lastName The last name
  * @returns {string} Formatted full name
- * @example getFormattedName("John", "A", "Smith"); // Returns "SMITH, JOHN A"
+ * @example getFormattedName("John", "A", "Jr.", "Smith"); // Returns "SMITH, JOHN A, JR."
  */
-function getFormattedName(firstName, middleInitial, lastName) {
+function getFormattedName(firstName, middleInitial, nameExtension, lastName) {
   let formatted = `${lastName.trim()}, ${firstName.trim()}`;
   if (middleInitial && middleInitial.trim()) {
     formatted += ` ${middleInitial.trim()}`;
+  }
+  if (nameExtension && nameExtension.trim()) {
+    formatted += `, ${nameExtension.trim()}`;
   }
   return formatted.toUpperCase();
 }
@@ -434,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = document.getElementById('idInput').value.trim();
       const firstName = document.getElementById('firstNameInput').value.trim();
       const middleInitial = document.getElementById('middleInitialInput').value.trim();
+      const nameExtension = document.getElementById('nameExtensionInput').value.trim();
       const lastName = document.getElementById('lastNameInput').value.trim();
 
       if (!id || !firstName || !lastName) {
@@ -451,7 +471,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const fullName = getFormattedName(firstName, middleInitial, lastName);
+      if (!validateNameExtension(nameExtension)) {
+        showAlert("Extension must be 1-4 letters or numbers only (e.g., Jr., II, III).");
+        return;
+      }
+
+      const fullName = getFormattedName(firstName, middleInitial, nameExtension, lastName);
       const qrData = `${id}|${fullName}`;
       openConfirmModal(qrData, fullName, false); // Open confirmation for single generation
     };
@@ -470,11 +495,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.downloadQR = function () {
       const firstName = document.getElementById('firstNameInput').value.trim();
       const lastName = document.getElementById('lastNameInput').value.trim();
+      const nameExtension = document.getElementById('nameExtensionInput').value.trim();
       if (!firstName || !lastName) {
         showAlert("Please generate a QR first.");
         return;
       }
-      let filename = `${lastName}_${firstName}`.replace(/[^a-z0-9_\-]/gi, '_');
+      let filename = `${lastName}_${firstName}${nameExtension ? `_${nameExtension}` : ''}`.replace(/[^a-z0-9_\-]/gi, '_');
       const link = document.createElement('a');
       link.download = `${filename}.png`;
       link.href = canvas.toDataURL();
@@ -500,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('idInput').value = '';
       document.getElementById('firstNameInput').value = '';
       document.getElementById('middleInitialInput').value = '';
+      document.getElementById('nameExtensionInput').value = '';
       document.getElementById('lastNameInput').value = '';
       document.getElementById('downloadBtn').disabled = true;
       document.getElementById('resetBtn').disabled = true;
@@ -996,6 +1023,7 @@ if (document.body.classList.contains('page-nfc')) {
     const id = document.getElementById('nfcIdInput').value.trim();
     const firstName = document.getElementById('nfcFirstNameInput').value.trim();
     const middleInitial = document.getElementById('nfcMiddleInitialInput').value.trim();
+    const nameExtension = document.getElementById('nfcNameExtensionInput').value.trim();
     const lastName = document.getElementById('nfcLastNameInput').value.trim();
 
     if (!id || !firstName || !lastName) return showAlert("Please enter Student ID, First Name, and Last Name.");
@@ -1004,7 +1032,9 @@ if (document.body.classList.contains('page-nfc')) {
 
     if (!validateMiddleInitial(middleInitial)) return showAlert("Middle Initial must be letters only, up to 4 characters (e.g., A or A.).");
 
-    const fullName = getFormattedName(firstName, middleInitial, lastName);
+    if (!validateNameExtension(nameExtension)) return showAlert("Extension must be 1-4 letters or numbers only (e.g., Jr., II, III).");
+
+    const fullName = getFormattedName(firstName, middleInitial, nameExtension, lastName);
 
     // The actual raw data saved to the chip
     const dataString = `${id}|${fullName}`;
@@ -1058,11 +1088,13 @@ if (document.body.classList.contains('page-nfc')) {
               // Parse scanned name back into components (format: "LASTNAME, FIRSTNAME MI")
               const nameParts = scannedName.split(',').map(p => p.trim());
               if (nameParts[1]) {
-                const firstLastMI = nameParts[1].split(/\s+/);
-                const scannedFirst = firstLastMI[0] || '';
-                const scannedMI = firstLastMI[1] || '';
+                const nameAndSuffix = nameParts[1].split(/\s+/);
+                const scannedFirst = nameAndSuffix[0] || '';
+                const scannedMI = nameAndSuffix[1] || '';
+                const scannedExtension = nameParts[2] || '';
                 document.getElementById('nfcFirstNameInput').value = scannedFirst;
                 document.getElementById('nfcMiddleInitialInput').value = scannedMI;
+                document.getElementById('nfcNameExtensionInput').value = scannedExtension;
               }
               document.getElementById('nfcLastNameInput').value = nameParts[0] || '';
 
