@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // --- SINGLE PAGE LOGIC (index.html) ---
-  if (document.body.classList.contains('page-single')) {
+  if (document.body.classList.contains('page-single') && !document.body.classList.contains('page-nfc')) {
 
     const canvas = document.getElementById('qrCanvas');
     const ctx = canvas.getContext('2d');

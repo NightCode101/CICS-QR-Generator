@@ -6,7 +6,7 @@
 - Pages live at the repository root. Shared behavior is in `js/script.js`; shared styles are in `css/style.css`; offline caching is in `service-worker.js`.
 - `script.js` selects page behavior using `<body>` classes and expects page-specific element IDs to exist. Keep HTML, body classes, inline handlers, and script behavior aligned.
 - `bulk.html` is currently a maintenance page. `bulk-old.html` contains the older bulk generator; inspect both before changing bulk behavior.
-- Keep `nfc.html` on `page-nfc` only. The single-page initializer expects `qrCanvas`, which the NFC page does not provide.
+- `nfc.html` uses both `page-single` and `page-nfc` to reuse the single-page layout styles. The QR initializer must exclude `page-nfc` because that page has no `qrCanvas`.
 
 ## Development And Verification
 
