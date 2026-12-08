@@ -6,12 +6,9 @@
         CICS QR Code Generator - NFC Tool
         =================================
         Purpose: Read and write NFC tags for CICS CSU Piat
-        Security: Password-protected admin access
-
         Requirements:
         - Chrome browser with NFC support (Android)
         - Or: USB NFC reader device
-        - Password protection enabled
 
         Color Theme: Orange (#e59e02) + Cream (#f8f5f2)
 
@@ -39,7 +36,7 @@
     <meta name="theme-color" content="#ffa500" />
 
     <title>CICS NFC Tool - Read & Write Tags</title>
-    <meta name="description" content="Read and write NFC tags for CICS CSU Piat. Android-compatible NFC tool with admin password protection." />
+    <meta name="description" content="Read and write NFC tags for CICS CSU Piat. Android-compatible NFC tool." />
     <meta name="keywords" content="NFC Tag, NFC Reader, NFC Writer, CICS, CSU Piat, Student ID">
     <meta name="author" content="Jeylo Baoit">
 
@@ -78,19 +75,7 @@
     </script>
 </head>
 
-<body class="page-single page-nfc">
-    <div id="nfcSecurityOverlay" class="security-overlay">
-        <div class="security-card">
-            <h2 style="margin-top: 0; color: var(--text-main);">🔒 Admin Access</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">Please enter the admin
-                password to access the NFC Tag Manager.</p>
-            <input type="password" id="nfcPasswordInput" placeholder="Enter Password"
-                style="text-transform: none; text-align: center;" />
-            <button id="nfcUnlockBtn" class="btn-block" style="margin-top: 10px;">Unlock</button>
-            <p id="nfcSecurityError" class="security-error"></p>
-        </div>
-    </div>
-
+<body class="page-nfc">
     <nav class="navbar rounded">
         <div class="nav-links">
             <a href="index.html">Single QR</a>
@@ -214,8 +199,6 @@
             </div>
         </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="js/script.js"></script>
 </body>
 

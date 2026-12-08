@@ -183,7 +183,6 @@ Applied when `body.dark-mode` class is active. Every component has dark mode equ
 |----------|---------|
 | `writeNFC()` | Write data to NFC tag (Web NFC API - Android only) |
 | `readNFC()` | Read NFC tag data |
-| `verifyPassword()` | Check admin password (hardcoded for security) |
 | `handleExternalNFCReader()` | Handle USB RFID reader input |
 
 ---

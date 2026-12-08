@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qr-cache-v10'; // Increment cache version everybuild to force update
+const CACHE_NAME = 'qr-cache-v11'; // Increment cache version everybuild to force update
 const urlsToCache = [
   './',
   './index.html',
