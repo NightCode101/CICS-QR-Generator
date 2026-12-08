@@ -118,8 +118,8 @@
                         oninput="this.value = this.value.toUpperCase()" />
 
                     <div class="button-group" style="margin-top: 20px;">
-                        <button onclick="writeNFC()">Write to Tag</button>
-                        <button onclick="readNFC()"
+                        <button id="writeNfcButton" onclick="writeNFC()">Write to Tag</button>
+                        <button id="readNfcButton" onclick="readNFC()"
                             style="background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%);">Scan Native
                             NFC</button>
                     </div>
@@ -132,6 +132,12 @@
                 </p>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">No need to click anything.
                     Just tap your card on the USB reader at any time to scan.</p>
+            </div>
+            <div id="iosNfcNotice" class="form-card" style="display: none; margin-top: 20px;">
+                <h4 style="color: #d63031; margin-top: 0;">Direct NFC isn't available in iPhone browsers</h4>
+                <p style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 0;">iOS browsers do not provide
+                    webpages access to NFC tags. Use an NFC-enabled Android device with this page, or a native iPhone NFC
+                    app to read and write tags.</p>
             </div>
         </div>
 

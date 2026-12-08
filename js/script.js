@@ -957,6 +957,9 @@ if (document.body.classList.contains('page-nfc')) {
   const nfcStatusText = document.getElementById('nfcStatusText');
   const nfcResultData = document.getElementById('nfcResultData');
   const externalReaderSection = document.getElementById('externalReaderSection');
+  const iosNfcNotice = document.getElementById('iosNfcNotice');
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // --- NFC INSTRUCTIONS MODAL LOGIC ---
   const nfcHelpBtn = document.getElementById('nfcHelpBtn');
   const nfcInstructionsModal = document.getElementById('nfcInstructionsModal');
@@ -984,8 +987,17 @@ if (document.body.classList.contains('page-nfc')) {
   // Check if device supports native Web NFC
   const checkNFCSupport = () => {
     if (!('NDEFReader' in window)) {
-      externalReaderSection.style.display = 'block';
-      showToast("Native Web NFC not supported. Use external reader.");
+      if (isIOS) {
+        iosNfcNotice.style.display = 'block';
+        nfcStatusText.textContent = 'Direct NFC unavailable';
+        nfcStatusIcon.textContent = 'ℹ️';
+        nfcResultData.textContent = 'iPhone browsers cannot access NFC tags.';
+        document.getElementById('writeNfcButton').disabled = true;
+        document.getElementById('readNfcButton').disabled = true;
+      } else {
+        externalReaderSection.style.display = 'block';
+        showToast("Native Web NFC not supported. Use external reader.");
+      }
       return false;
     }
     return true;
