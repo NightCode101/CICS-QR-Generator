@@ -499,6 +499,23 @@ body.dark-mode #cookieConsent {
   border: 1px solid var(--border-color);
 }
 
+.page-single #qrDisplay {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qr-download-actions {
+  width: 100%;
+}
+
+.qr-download-actions button {
+  width: 100%;
+}
+
+.qr-download-actions:not([hidden]) {
+  animation: slideDown 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
 .page-single .qr-display img,
 .page-single .qr-display canvas {
   width: 100%;
@@ -1892,5 +1909,11 @@ body.dark-mode .security-card input[type="password"]:focus {
   .page-bulk .preview-item {
     width: 100%;
     max-width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-download-actions:not([hidden]) {
+    animation: none;
   }
 }

@@ -329,11 +329,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const historyListEl = document.getElementById('historyList');
     // NEW: Get the overlay element
     const singlePreviewOverlay = document.getElementById('singlePreviewOverlay');
+    const qrDownloadActions = document.getElementById('qrDownloadActions');
+    const downloadButton = document.getElementById('downloadBtn');
 
     // FIXED: Assign function to the global placeholder
     startSingleGeneration = (qrData) => {
       // Extract name from the validated data (ID|Name)
       const name = qrData.split('|')[1].trim();
+      qrDownloadActions.hidden = true;
+      downloadButton.disabled = true;
 
       // NEW: 1. Show the overlay immediately
       if (singlePreviewOverlay) {
@@ -343,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Hide the template image and prepare the canvas for drawing
       document.getElementById('previewImage').style.display = 'none';
       document.getElementById('qrCanvas').style.display = 'block';
+      document.getElementById('qrResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       // NEW: 2. Implement a 1-second delay before starting the heavy lifting
       setTimeout(() => {
@@ -426,7 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       ctx.fillText(name.toUpperCase(), canvas.width / 2, 1850);
 
-      document.getElementById('downloadBtn').disabled = false;
+      downloadButton.disabled = false;
+      qrDownloadActions.hidden = false;
       document.getElementById('resetBtn').disabled = false;
 
       const dataURL = canvas.toDataURL('image/png');
@@ -528,7 +534,8 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('middleInitialInput').value = '';
       document.getElementById('nameExtensionInput').value = '';
       document.getElementById('lastNameInput').value = '';
-      document.getElementById('downloadBtn').disabled = true;
+      downloadButton.disabled = true;
+      qrDownloadActions.hidden = true;
       document.getElementById('resetBtn').disabled = true;
       document.getElementById('idInput').focus();
       showToast("Ready to generate another QR!");
@@ -956,6 +963,7 @@ if (document.body.classList.contains('page-nfc')) {
   const nfcStatusIcon = document.getElementById('nfcStatusIcon');
   const nfcStatusText = document.getElementById('nfcStatusText');
   const nfcResultData = document.getElementById('nfcResultData');
+  const nfcStatusPanel = document.getElementById('nfcStatusPanel');
   const externalReaderSection = document.getElementById('externalReaderSection');
   const iosNfcNotice = document.getElementById('iosNfcNotice');
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -1015,6 +1023,8 @@ if (document.body.classList.contains('page-nfc')) {
     } else {
       nfcStatusIcon.classList.remove('scanning-pulse');
     }
+
+    nfcStatusPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   // NEW: Helper function to standardize the beautiful "Student Info" layout

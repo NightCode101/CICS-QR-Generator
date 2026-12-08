@@ -97,13 +97,16 @@
   <div class="app-layout">
 
     <div class="sidebar-column">
-      <div class="canvas-wrapper">
-        <div class="qr-display">
+      <div class="canvas-wrapper" id="qrResult">
+        <div class="qr-display" id="qrDisplay">
           <img id="previewImage" src="./assets/preview.png" alt="CICS CSU Piat QR Code Template Preview" />
           <canvas id="qrCanvas" width="2160" height="2160" style="display: none;"></canvas>
           <div id="singlePreviewOverlay" class="preview-overlay">
             <div class="spinner"></div>
             <span>Generating...</span>
+          </div>
+          <div class="qr-download-actions" id="qrDownloadActions" hidden>
+            <button onclick="downloadQR()" id="downloadBtn" disabled>Download QR</button>
           </div>
         </div>
       </div>
@@ -138,7 +141,6 @@
               
           <div class="button-group" style="margin-top: 20px;">
             <button onclick="generateQR()">Generate QR</button>
-            <button onclick="downloadQR()" id="downloadBtn" disabled>Download QR</button>
             <button onclick="resetQR()" id="resetBtn" disabled>Reset</button>
           </div>
         </div>
